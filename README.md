@@ -1,4 +1,4 @@
-# Qingping Twitch Overlay
+# Qingping Overlay
 
 This project reads live data from a Qingping sensor over Bluetooth and shows it in a small browser overlay. You can use that overlay in OBS and show your room air data on Twitch.
 
