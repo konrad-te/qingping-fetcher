@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Qingping Stream Overlay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f1722;
+      --bg-card: #182231;
+      --bg-card-2: #1d2a3b;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f5f7fb;
+      --muted: rgba(245, 247, 251, 0.72);
+      --accent: #6ee7ff;
+      --accent-2: #74f0b8;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+    font-family: Inter, Segoe UI, Arial, sans-serif;
+    color: var(--text);
+    }
+
+    body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    }
+
+    .widget {
+    width: 420px;
+    border-radius: 24px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: relative;
+    }
+
+    .widget::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at top right, rgba(110, 231, 255, 0.10), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(116, 240, 184, 0.08), transparent 30%);
+    }
+
+    .top {
+      padding: 18px 20px 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #9aa4b2;
+      box-shadow: 0 0 10px rgba(255,255,255,0.25);
+    }
+
+    .dot.live {
+      background: var(--accent-2);
+      box-shadow: 0 0 14px rgba(116,240,184,0.8);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 10px 20px 6px 20px;
+    }
+
+    .big-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      min-height: 124px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .big-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .big-value {
+      font-size: 42px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .big-unit {
+      font-size: 18px;
+      color: var(--muted);
+      margin-left: 4px;
+      font-weight: 700;
+    }
+
+    .grid {
+      padding: 12px 20px 20px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .small-card {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 14px 12px 14px;
+      min-height: 80px;
+    }
+
+    .small-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .small-value {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .footer {
+      padding: 0 20px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="top">
+      <div class="brand">
+        <div class="eyebrow">AirIQ Live</div>
+        <div class="title">Room Air Sensor</div>
+      </div>
+      <div class="status">
+        <span id="status-dot" class="dot"></span>
+        <span id="status-text">Waiting</span>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="big-card">
+        <div class="big-label">Temperature</div>
+        <div>
+          <span id="temperature" class="big-value">--</span>
+          <span class="big-unit">°C</span>
+        </div>
+      </div>
+
+      <div class="big-card">
+        <div class="big-label">Humidity</div>
+        <div>
+          <span id="humidity" class="big-value">--</span>
+          <span class="big-unit">%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="small-card">
+        <div class="small-label">PM10</div>
+        <div id="pm10" class="small-value">--</div>
+      </div>
+
+      <div class="small-card">
+        <div class="small-label">RSSI</div>
+        <div id="rssi" class="small-value">--</div>
+      </div>
+
+      <div class="small-card" id="pm25-card">
+        <div class="small-label">PM2.5</div>
+        <div id="pm25" class="small-value">--</div>
+      </div>
+
+      <div class="small-card" id="co2-card">
+        <div class="small-label">CO₂</div>
+        <div id="co2" class="small-value">--</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="meta">
+        <span>Device: <span id="device-name">--</span></span>
+        <span>Updated: <span id="updated-at">--</span></span>
+      </div>
+      <div id="message">Waiting for first BLE packet...</div>
+    </div>
+  </div>
+
+  <script>
+    function formatNumber(value, digits = 1) {
+      if (value === null || value === undefined) return "--";
+      return Number(value).toFixed(digits);
+    }
+
+    function formatInteger(value) {
+      if (value === null || value === undefined) return "--";
+      return String(Math.round(Number(value)));
+    }
+
+    function formatUpdatedAt(isoString) {
+      if (!isoString) return "--";
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return "--";
+      return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function setVisibility(id, shouldShow) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("hidden", !shouldShow);
+    }
+
+    async function refreshData() {
+      try {
+        const res = await fetch("/data", { cache: "no-store" });
+        const data = await res.json();
+
+        document.getElementById("status-text").textContent = data.ok ? "Live" : "Waiting";
+        document.getElementById("status-dot").classList.toggle("live", Boolean(data.ok));
+
+        document.getElementById("temperature").textContent =
+          data.temperature_c !== null ? formatNumber(data.temperature_c, 1) : "--";
+
+        document.getElementById("humidity").textContent =
+          data.humidity_pct !== null ? formatNumber(data.humidity_pct, 1) : "--";
+
+        document.getElementById("pm10").textContent =
+          data.pm10_ug_m3 !== null ? `${formatInteger(data.pm10_ug_m3)} µg/m³` : "--";
+
+        document.getElementById("rssi").textContent =
+          data.rssi !== null ? `${data.rssi} dBm` : "--";
+
+        document.getElementById("pm25").textContent =
+          data.pm2_5_ug_m3 !== null ? `${formatInteger(data.pm2_5_ug_m3)} µg/m³` : "--";
+
+        document.getElementById("co2").textContent =
+          data.co2_ppm !== null ? `${formatInteger(data.co2_ppm)} ppm` : "--";
+
+        document.getElementById("device-name").textContent = data.device_name || "--";
+        document.getElementById("updated-at").textContent = formatUpdatedAt(data.updated_at);
+        document.getElementById("message").textContent = data.message || "";
+
+        setVisibility("pm25-card", data.pm2_5_ug_m3 !== null);
+        setVisibility("co2-card", data.co2_ppm !== null);
+      } catch (error) {
+        document.getElementById("status-text").textContent = "Offline";
+        document.getElementById("status-dot").classList.remove("live");
+        document.getElementById("message").textContent = "Could not load sensor data.";
+      }
+    }
+
+    refreshData();
+    setInterval(refreshData, 5000);
+  </script>
+</body>
+</html>
